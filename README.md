@@ -39,6 +39,39 @@ cd agent-production-suite
 
 > **OpenCode v1 note**: If your OpenCode build expects `.opencode/agent/` (singular) instead of `.opencode/agents/`, add `--v1` to `./install.sh`.
 
+### Installer flags
+
+| Flag | Effect |
+| :--- | :--- |
+| `--tool opencode\|claude` | Target CLI |
+| `--mode autonomous\|interactive` | Which suite to install |
+| `--scope global\|project` | `~/.config/opencode` / `~/.claude` vs. the current project |
+| `--v1` | OpenCode v1 layout (`.opencode/agent/` instead of `.opencode/agents/`) |
+| `--force-config` | Replace the config file with the suite template instead of merging |
+| `--skip-config` | Never touch the config file at all |
+
+### Your config is safe
+
+The installer **merges** into an existing config rather than replacing it. Your
+providers, models, agent map, compaction settings and permission rules are all
+preserved; only the suite's own additions are written. A timestamped
+`opencode.json.bak.<YYYYMMDDHHMMSS>` backup is created before any change.
+
+Concretely, on an existing `~/.config/opencode/opencode.json`:
+
+- every existing top-level key is kept exactly as it was;
+- `default_agent` is added only if you did not already set one (and is updated
+  when switching between the two suite modes);
+- permission rules are merged per-rule — a template rule is **skipped** when
+  you already have a rule covering that command family, so your own
+  `"git push --force *": "deny"` is never weakened by the template's
+  `"git push*": "ask"`;
+- if the target file is not valid JSON, or no JSON runtime (`python3`,
+  `python` or `node`) is available, the file is left completely untouched.
+
+The merge is idempotent — running the installer twice changes nothing the
+second time.
+
 ## Usage
 
 ### OpenCode
